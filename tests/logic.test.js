@@ -68,6 +68,7 @@ test("validation blocks submit unless every field is valid", () => {
     phone: "123",
     paymentMethod: "",
     products: ["Cap"],
+    size: "",
     screenshotOk: false,
   });
   assert.equal(bad.ok, false);
@@ -75,7 +76,20 @@ test("validation blocks submit unless every field is valid", () => {
   assert.ok(bad.errors.phone);
   assert.ok(bad.errors.paymentMethod);
   assert.ok(bad.errors.products);
+  assert.ok(bad.errors.size);
   assert.ok(bad.errors.screenshot);
+
+  const badSize = validateOrderFields({
+    firstName: "Omar",
+    lastName: "Hassan",
+    phone: "+20 10 1234 5678",
+    paymentMethod: "InstaPay",
+    products: ["T-shirt", "Cap"],
+    size: "XXL",
+    screenshotOk: true,
+  });
+  assert.equal(badSize.ok, false);
+  assert.ok(badSize.errors.size);
 
   const good = validateOrderFields({
     firstName: "Omar",
@@ -83,11 +97,13 @@ test("validation blocks submit unless every field is valid", () => {
     phone: "+20 10 1234 5678",
     paymentMethod: "InstaPay",
     products: ["T-shirt", "Cap"],
+    size: "L",
     screenshotOk: true,
   });
   assert.equal(good.ok, true);
   assert.equal(good.value.phone, "01012345678");
   assert.deepEqual(good.value.products, ["T-shirt", "Cap"]);
+  assert.equal(good.value.size, "L");
 });
 
 test("duplicate products do not count as two items", () => {
@@ -97,6 +113,7 @@ test("duplicate products do not count as two items", () => {
     phone: "01012345678",
     paymentMethod: "InstaPay",
     products: ["Cap", "Cap"],
+    size: "M",
     screenshotOk: true,
   });
   assert.equal(result.ok, false);

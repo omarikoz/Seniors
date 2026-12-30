@@ -139,6 +139,20 @@ document.querySelectorAll('input[name="paymentMethod"]').forEach((input) => {
   });
 });
 
+function syncSizeStyles() {
+  document.querySelectorAll('#size .choice').forEach((label) => {
+    const input = label.querySelector("input");
+    label.classList.toggle("is-selected", Boolean(input && input.checked));
+  });
+}
+
+document.querySelectorAll('input[name="size"]').forEach((input) => {
+  input.addEventListener("change", () => {
+    syncSizeStyles();
+    document.querySelector("#size-error").textContent = "";
+  });
+});
+
 function clearPreview() {
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = "";
@@ -201,6 +215,7 @@ function showFieldErrors(errors) {
     phone: ["#phone", "#phone-error"],
     paymentMethod: ["#payment-method", "#payment-error"],
     products: ["#products", "#products-error"],
+    size: ["#size", "#size-error"],
     screenshot: ["#screenshot-trigger", "#screenshot-error"],
   };
   let firstInvalid = null;
@@ -222,6 +237,11 @@ function showFieldErrors(errors) {
 
 function currentPayment() {
   const checked = document.querySelector('input[name="paymentMethod"]:checked');
+  return checked ? checked.value : "";
+}
+
+function currentSize() {
+  const checked = document.querySelector('input[name="size"]:checked');
   return checked ? checked.value : "";
 }
 
@@ -296,6 +316,7 @@ form.addEventListener("submit", async (event) => {
     phone: document.querySelector("#phone").value,
     paymentMethod: currentPayment(),
     products: selected.slice(),
+    size: currentSize(),
     screenshotOk: shotMessage === "",
     screenshotMessage: shotMessage,
     honeypot: document.querySelector("#company").value,
@@ -332,6 +353,7 @@ form.addEventListener("submit", async (event) => {
       phone: result.value.phone,
       paymentMethod: result.value.paymentMethod,
       products: result.value.products,
+      size: result.value.size,
       baseTotal: deposit.baseTotal,
       depositPercent: deposit.depositPercent,
       depositAmount: deposit.amount,
@@ -375,6 +397,7 @@ anotherButton.addEventListener("click", () => {
   clearPreview();
   clearFieldErrors();
   syncPaymentStyles();
+  syncSizeStyles();
   copyButton.textContent = "Copy reference";
   confirmCard.hidden = true;
   form.hidden = false;
@@ -383,6 +406,7 @@ anotherButton.addEventListener("click", () => {
 
 renderPicks();
 syncPaymentStyles();
+syncSizeStyles();
 
 const missing = PRODUCTS.filter((name) => !pickButtons.some((button) => button.dataset.product === name));
 if (missing.length) {

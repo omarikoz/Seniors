@@ -2,6 +2,8 @@
 
 export const PRODUCTS = ["Cap", "Hoodie", "T-shirt", "Crewneck"];
 
+export const SIZES = ["S", "M", "L", "XL"];
+
 export const PAYMENT_METHODS = [
   "InstaPay",
   "Vodafone Cash",
@@ -157,6 +159,7 @@ export function validateOrderFields(fields) {
   const phone = normalizePhone(fields.phone);
   const paymentMethod = String(fields.paymentMethod || "");
   const products = Array.isArray(fields.products) ? fields.products.slice() : [];
+  const size = String(fields.size || "").trim().toUpperCase();
 
   if (!firstName) errors.firstName = "Enter a first name, 2 to 40 letters.";
   if (!lastName) errors.lastName = "Enter a last name, 2 to 40 letters.";
@@ -167,6 +170,9 @@ export function validateOrderFields(fields) {
   const uniqueProducts = products.filter((item, index) => PRODUCTS.includes(item) && products.indexOf(item) === index);
   if (uniqueProducts.length !== 2 || products.length !== 2) {
     errors.products = "Select exactly 2 of the 4 items.";
+  }
+  if (!SIZES.includes(size)) {
+    errors.size = "Choose a size (S, M, L, or XL).";
   }
   if (!fields.screenshotOk) {
     errors.screenshot = fields.screenshotMessage || "Upload a payment screenshot.";
@@ -184,6 +190,7 @@ export function validateOrderFields(fields) {
       phone: phone || "",
       paymentMethod,
       products: uniqueProducts,
+      size: SIZES.includes(size) ? size : "",
     },
   };
 }

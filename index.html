@@ -159,6 +159,29 @@
               <p class="field-error" id="products-error"></p>
             </fieldset>
 
+            <fieldset id="size" tabindex="-1">
+              <legend>Size</legend>
+              <div class="size-grid">
+                <label class="choice">
+                  <input type="radio" name="size" value="S" required>
+                  <span>S</span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="size" value="M">
+                  <span>M</span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="size" value="L">
+                  <span>L</span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="size" value="XL">
+                  <span>XL</span>
+                </label>
+              </div>
+              <p class="field-error" id="size-error"></p>
+            </fieldset>
+
             <div class="deposit" aria-live="polite">
               <p class="deposit-kicker">Deposit due for this order</p>
               <!-- Price text is filled from ORDER_CONFIG in js/config.js -->

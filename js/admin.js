@@ -70,6 +70,7 @@ function mapDoc(docSnap) {
     phone: String(data.phone || ""),
     paymentMethod: String(data.paymentMethod || ""),
     products: Array.isArray(data.products) ? data.products.map((item) => String(item)) : [],
+    size: String(data.size || ""),
     baseTotal: data.baseTotal,
     depositPercent: data.depositPercent,
     depositLabel: data.depositLabel,
@@ -94,7 +95,16 @@ function buildItem(order) {
   const name = document.createElement("span");
   name.className = "order-name";
   name.textContent = fullName(order);
-  toggle.append(name, chevron());
+  const meta = document.createElement("span");
+  meta.className = "order-meta";
+  if (order.size) {
+    const sizeTag = document.createElement("span");
+    sizeTag.className = "order-size";
+    sizeTag.textContent = `Size ${order.size}`;
+    meta.append(sizeTag);
+  }
+  meta.append(chevron());
+  toggle.append(name, meta);
 
   const panel = document.createElement("div");
   panel.className = "order-panel";
@@ -108,6 +118,7 @@ function buildItem(order) {
   addDetail(details, "Phone number", order.phone || "Not recorded");
   addDetail(details, "Payment method", order.paymentMethod || "Not recorded");
   addDetail(details, "Chosen products", order.products.length ? order.products.join(", ") : "Not recorded");
+  addDetail(details, "Size", order.size || "Not recorded");
   addDetail(details, "Submitted", formatTimestamp(order.createdAtMs));
   addDetail(details, "Deposit", canonicalDepositLabel(order));
   addDetail(details, "Order reference", order.orderRef || "Not recorded");

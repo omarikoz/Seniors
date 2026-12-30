@@ -329,10 +329,23 @@ legend {
 }
 
 .choice-grid,
-.pick-grid {
+.pick-grid,
+.size-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+
+.size-grid .choice {
+  justify-content: center;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+@media (min-width: 520px) {
+  .size-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .choice,
@@ -673,6 +686,25 @@ legend {
   font-size: 1.45rem;
   letter-spacing: -0.03em;
   overflow-wrap: break-word;
+}
+
+.order-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+.order-size {
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .chevron {

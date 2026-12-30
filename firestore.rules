@@ -30,6 +30,7 @@ service cloud.firestore {
           "phone",
           "paymentMethod",
           "products",
+          "size",
           "baseTotal",
           "depositPercent",
           "depositAmount",
@@ -57,6 +58,7 @@ service cloud.firestore {
         && validProduct(orderData().products[0])
         && validProduct(orderData().products[1])
         && orderData().products[0] != orderData().products[1]
+        && orderData().size in ["S", "M", "L", "XL"]
         && orderData().baseTotal is int
         && orderData().baseTotal > 0
         && orderData().baseTotal < 1000000
