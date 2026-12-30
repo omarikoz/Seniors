@@ -9,6 +9,8 @@ export const PAYMENT_METHODS = [
 ];
 
 export const MAX_SCREENSHOT_BYTES = 8 * 1024 * 1024;
+export const MAX_SCREENSHOT_DATA_URL_LENGTH = 700000;
+export const TARGET_SCREENSHOT_DATA_URL_LENGTH = 300000;
 
 export const SCREENSHOT_TYPES = {
   "image/jpeg": "jpg",
@@ -18,6 +20,14 @@ export const SCREENSHOT_TYPES = {
   "image/heic": "heic",
   "image/heif": "heif",
 };
+
+const DATA_URL_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+
+export function isValidScreenshotDataUrl(value) {
+  if (typeof value !== "string") return false;
+  if (value.length <= 30 || value.length > MAX_SCREENSHOT_DATA_URL_LENGTH) return false;
+  return DATA_URL_RE.test(value);
+}
 
 const ORDER_REF_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -275,7 +285,7 @@ export function mapFirebaseError(error) {
     return "Network problem. Check your connection and try again.";
   }
   if (code.includes("permission-denied") || code.includes("storage/unauthorized")) {
-    return "Firebase blocked this request. Deploy the Firestore and Storage rules, then try again.";
+    return "Firebase blocked this request. Deploy the Firestore rules, then try again.";
   }
   if (code.includes("storage/canceled")) {
     return "The upload was canceled.";

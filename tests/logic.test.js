@@ -8,6 +8,8 @@ import {
   extensionForScreenshot,
   contentTypeForScreenshot,
   screenshotProblem,
+  isValidScreenshotDataUrl,
+  MAX_SCREENSHOT_DATA_URL_LENGTH,
   canonicalDepositLabel,
   validateOrderFields,
   makeOrderRef,
@@ -152,4 +154,21 @@ test("cairo timestamps format with a date and a time", () => {
   assert.match(label, /30/);
   assert.match(label, /2026/);
   assert.match(label, /\d{2}:\d{2}/);
+});
+
+test("screenshot data URL validator accepts compressed images and rejects unsafe values", () => {
+  const validJpeg = `data:image/jpeg;base64,${"A".repeat(64)}`;
+  const validPng = `data:image/png;base64,${"B".repeat(64)}`;
+  const validWebp = `data:image/webp;base64,${"C".repeat(64)}`;
+  assert.equal(isValidScreenshotDataUrl(validJpeg), true);
+  assert.equal(isValidScreenshotDataUrl(validPng), true);
+  assert.equal(isValidScreenshotDataUrl(validWebp), true);
+  assert.equal(isValidScreenshotDataUrl(""), false);
+  assert.equal(isValidScreenshotDataUrl("https://example.com/a.jpg"), false);
+  assert.equal(isValidScreenshotDataUrl(`data:image/svg+xml;base64,${"A".repeat(64)}`), false);
+  assert.equal(isValidScreenshotDataUrl("javascript:alert(1)"), false);
+  assert.equal(
+    isValidScreenshotDataUrl(`data:image/jpeg;base64,${"A".repeat(MAX_SCREENSHOT_DATA_URL_LENGTH)}`),
+    false
+  );
 });

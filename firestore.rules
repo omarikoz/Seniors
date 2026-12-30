@@ -20,7 +20,7 @@ service cloud.firestore {
     }
 
     match /orders/{orderId} {
-      allow read, delete: if isOrganizer();
+      allow read, update, delete: if isOrganizer();
 
       allow create: if
         orderData().keys().hasOnly([
@@ -34,7 +34,7 @@ service cloud.firestore {
           "depositPercent",
           "depositAmount",
           "depositLabel",
-          "screenshotPath",
+          "screenshotDataUrl",
           "createdAt"
         ])
         && orderData().orderRef is string
@@ -68,14 +68,10 @@ service cloud.firestore {
         && orderData().depositLabel is string
         && orderData().depositLabel.size() > 0
         && orderData().depositLabel.size() < 80
-        && orderData().screenshotPath is string
-        && (
-          orderData().screenshotPath == "payments/" + orderData().orderRef + "/screenshot.jpg"
-          || orderData().screenshotPath == "payments/" + orderData().orderRef + "/screenshot.png"
-          || orderData().screenshotPath == "payments/" + orderData().orderRef + "/screenshot.webp"
-          || orderData().screenshotPath == "payments/" + orderData().orderRef + "/screenshot.heic"
-          || orderData().screenshotPath == "payments/" + orderData().orderRef + "/screenshot.heif"
-        )
+        && orderData().screenshotDataUrl is string
+        && orderData().screenshotDataUrl.size() > 30
+        && orderData().screenshotDataUrl.size() <= 700000
+        && orderData().screenshotDataUrl.matches("^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$")
         && orderData().createdAt == request.time;
     }
   }

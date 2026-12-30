@@ -1,9 +1,11 @@
 import { ORDER_CONFIG, isFirebaseConfigured } from "./config.js";
 import {
+  MAX_SCREENSHOT_DATA_URL_LENGTH,
   PRODUCTS,
-  contentTypeForScreenshot,
+  TARGET_SCREENSHOT_DATA_URL_LENGTH,
   depositFrom,
   extensionForScreenshot,
+  isValidScreenshotDataUrl,
   makeOrderRef,
   mapFirebaseError,
   screenshotProblem,
@@ -155,7 +157,7 @@ function showPreview(file) {
   preview.hidden = false;
   if (ext === "heic" || ext === "heif") {
     previewImg.hidden = true;
-    previewNote.textContent = "Preview is not available for this file. It will still be uploaded.";
+    previewNote.textContent = "Preview is not available for HEIC in this browser. If submit fails, upload a JPG or PNG screenshot.";
     return;
   }
   previewUrl = URL.createObjectURL(file);
@@ -223,6 +225,64 @@ function currentPayment() {
   return checked ? checked.value : "";
 }
 
+function loadImageFromFile(file) {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(img);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Could not read that image. Upload a JPG, PNG, or WEBP screenshot."));
+    };
+    img.src = objectUrl;
+  });
+}
+
+async function compressScreenshot(file) {
+  const img = await loadImageFromFile(file);
+  const srcWidth = img.naturalWidth || img.width;
+  const srcHeight = img.naturalHeight || img.height;
+  if (!srcWidth || !srcHeight) {
+    throw new Error("Could not read image dimensions. Upload a JPG, PNG, or WEBP screenshot.");
+  }
+
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    throw new Error("Your browser could not process the screenshot. Try another browser.");
+  }
+
+  const attempts = [
+    { maxDim: 1000, quality: 0.68 },
+    { maxDim: 1000, quality: 0.55 },
+    { maxDim: 900, quality: 0.45 },
+    { maxDim: 800, quality: 0.38 },
+    { maxDim: 640, quality: 0.32 },
+  ];
+
+  let dataUrl = "";
+  for (const { maxDim, quality } of attempts) {
+    const scale = Math.min(1, maxDim / Math.max(srcWidth, srcHeight));
+    const width = Math.max(1, Math.round(srcWidth * scale));
+    const height = Math.max(1, Math.round(srcHeight * scale));
+    canvas.width = width;
+    canvas.height = height;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(img, 0, 0, width, height);
+    dataUrl = canvas.toDataURL("image/jpeg", quality);
+    if (dataUrl.length <= TARGET_SCREENSHOT_DATA_URL_LENGTH) break;
+  }
+
+  if (!isValidScreenshotDataUrl(dataUrl) || dataUrl.length > MAX_SCREENSHOT_DATA_URL_LENGTH) {
+    throw new Error("The screenshot is too large after compression. Take a closer screenshot and try again.");
+  }
+  return dataUrl;
+}
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (submitting) return;
@@ -258,18 +318,12 @@ form.addEventListener("submit", async (event) => {
   submitButton.disabled = true;
   submitButton.textContent = "Saving order";
   const orderRef = makeOrderRef();
-  const ext = extensionForScreenshot(file);
-  const screenshotPath = `payments/${orderRef}/screenshot.${ext}`;
 
   try {
+    const screenshotDataUrl = await compressScreenshot(file);
     const { getFirebaseApp } = await import("./firebase-app.js");
     const { getFirestore, addDoc, collection, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
-    const { getStorage, ref, uploadBytes } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js");
     const app = getFirebaseApp();
-    const storage = getStorage(app);
-    await uploadBytes(ref(storage, screenshotPath), file, {
-      contentType: contentTypeForScreenshot(file, ext),
-    });
     const db = getFirestore(app);
     await addDoc(collection(db, "orders"), {
       orderRef,
@@ -282,7 +336,7 @@ form.addEventListener("submit", async (event) => {
       depositPercent: deposit.depositPercent,
       depositAmount: deposit.amount,
       depositLabel: deposit.label,
-      screenshotPath,
+      screenshotDataUrl,
       createdAt: serverTimestamp(),
     });
     confirmedRef = orderRef;
@@ -292,7 +346,10 @@ form.addEventListener("submit", async (event) => {
     confirmCard.focus();
   } catch (error) {
     console.error(error);
-    formError.textContent = `${mapFirebaseError(error)} Reference ${orderRef} was not confirmed.`;
+    const userMessage = error && !error.code && error.message
+      ? error.message
+      : mapFirebaseError(error);
+    formError.textContent = `${userMessage} Reference ${orderRef} was not confirmed.`;
   } finally {
     submitting = false;
     submitButton.disabled = false;

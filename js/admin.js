@@ -4,12 +4,11 @@ import {
   filterOrders,
   formatTimestamp,
   fullName,
+  isValidScreenshotDataUrl,
   mapFirebaseError,
   sortOrders,
   timestampMillis,
 } from "./logic.js";
-
-const PATH_OK = /^payments\/FER-[A-Z2-9]{6}\/screenshot\.(jpg|png|webp|heic|heif)$/;
 
 const authStatus = document.querySelector("#auth-status");
 const loginView = document.querySelector("#login-view");
@@ -30,12 +29,8 @@ let orders = [];
 let sortMode = "date-desc";
 let query = "";
 let unsubscribe = null;
-let authApi = null;
-let storageApi = null;
-let downloadUrl = null;
-let storageRef = null;
 const openIds = new Set();
-const urlCache = new Map();
+const screenshotMap = new Map();
 let lastFocus = null;
 let signingIn = false;
 
@@ -66,6 +61,7 @@ function addDetail(list, term, value) {
 
 function mapDoc(docSnap) {
   const data = docSnap.data() || {};
+  const screenshotDataUrl = typeof data.screenshotDataUrl === "string" ? data.screenshotDataUrl : "";
   return {
     id: docSnap.id,
     orderRef: String(data.orderRef || ""),
@@ -77,7 +73,7 @@ function mapDoc(docSnap) {
     baseTotal: data.baseTotal,
     depositPercent: data.depositPercent,
     depositLabel: data.depositLabel,
-    screenshotPath: String(data.screenshotPath || ""),
+    screenshotDataUrl,
     createdAtMs: timestampMillis(data.createdAt),
   };
 }
@@ -86,7 +82,6 @@ function buildItem(order) {
   const item = document.createElement("article");
   item.className = "order-item";
   item.dataset.id = order.id;
-  if (PATH_OK.test(order.screenshotPath)) item.dataset.path = order.screenshotPath;
   if (openIds.has(order.id)) item.classList.add("is-open");
 
   const panelId = `order-panel-${order.id}`;
@@ -119,7 +114,7 @@ function buildItem(order) {
 
   const frame = document.createElement("div");
   frame.dataset.shotFrame = "true";
-  frame.textContent = "Open this order to load the screenshot.";
+  frame.textContent = "Open this order to view the screenshot.";
   addDetail(details, "Payment screenshot", frame);
 
   inner.append(details);
@@ -148,59 +143,34 @@ function render() {
   orderList.append(fragment);
 }
 
-async function loadShot(item) {
+function loadShot(item) {
   const frame = item.querySelector("[data-shot-frame]");
-  const path = item.dataset.path || "";
-  if (!frame) return;
-  if (!PATH_OK.test(path)) {
+  if (!frame || frame.dataset.loaded === "true") return;
+  const dataUrl = screenshotMap.get(item.dataset.id) || "";
+  if (!isValidScreenshotDataUrl(dataUrl)) {
     frame.textContent = "No payment screenshot was stored with this order.";
+    frame.dataset.loaded = "true";
     return;
   }
-  if (frame.dataset.loaded === "true" || frame.dataset.loading === "true") return;
-  frame.dataset.loading = "true";
-  frame.textContent = "Loading screenshot...";
-  try {
-    let url = urlCache.get(path);
-    if (!url) {
-      url = await downloadUrl(storageRef(storageApi, path));
-      if (!String(url).startsWith("https://")) throw new Error("Bad screenshot URL");
-      urlCache.set(path, url);
-    }
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "shot-button";
-    button.dataset.shot = "true";
-    button.dataset.src = url;
-    const image = document.createElement("img");
-    image.src = url;
-    image.alt = `Payment screenshot for ${item.querySelector(".order-name").textContent}`;
-    const label = document.createElement("span");
-    label.textContent = "View full size";
-    image.addEventListener("error", () => {
-      const note = document.createElement("p");
-      note.className = "hint";
-      note.textContent = "Preview is not supported in this browser (for example HEIC images).";
-      const link = document.createElement("a");
-      link.className = "btn btn-secondary";
-      link.href = url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "Open screenshot";
-      frame.replaceChildren(note, link);
-    }, { once: true });
-    button.append(image, label);
-    frame.replaceChildren(button);
-    frame.dataset.loaded = "true";
-  } catch (error) {
-    console.error(error);
-    frame.textContent = "The screenshot could not be loaded. Check that you are signed in as the organizer email in storage.rules.";
-  } finally {
-    delete frame.dataset.loading;
-  }
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "shot-button";
+  button.dataset.shot = "true";
+  const image = document.createElement("img");
+  image.src = dataUrl;
+  image.alt = `Payment screenshot for ${item.querySelector(".order-name").textContent}`;
+  const label = document.createElement("span");
+  label.textContent = "View full size";
+  image.addEventListener("error", () => {
+    frame.textContent = "The stored screenshot image could not be displayed in this browser.";
+  }, { once: true });
+  button.append(image, label);
+  frame.replaceChildren(button);
+  frame.dataset.loaded = "true";
 }
 
 function openLightbox(src, alt, opener) {
-  if (!String(src).startsWith("https://")) return;
+  if (!isValidScreenshotDataUrl(src)) return;
   lastFocus = opener;
   lightboxImg.src = src;
   lightboxImg.alt = alt || "Payment screenshot, full size";
@@ -220,7 +190,9 @@ function closeLightbox() {
 orderList.addEventListener("click", (event) => {
   const shot = event.target.closest("[data-shot]");
   if (shot) {
-    openLightbox(shot.dataset.src, shot.querySelector("img") ? shot.querySelector("img").alt : "", shot);
+    const item = shot.closest(".order-item");
+    const dataUrl = item ? screenshotMap.get(item.dataset.id) || "" : "";
+    openLightbox(dataUrl, shot.querySelector("img") ? shot.querySelector("img").alt : "", shot);
     return;
   }
   const toggle = event.target.closest("[data-toggle]");
@@ -285,21 +257,16 @@ async function start() {
     authStatus.hidden = true;
     loginView.hidden = false;
     loginButton.disabled = true;
-    loginError.textContent = "Paste your Firebase keys in js/config.js, turn on Email/Password sign-in, create an organizer user, then deploy the Firestore and Storage rules.";
+    loginError.textContent = "Paste your Firebase keys in js/config.js, turn on Email/Password sign-in, create an organizer user, then deploy the Firestore rules.";
     return;
   }
 
   const { getFirebaseApp } = await import("./firebase-app.js");
   const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js");
   const { getFirestore, collection, onSnapshot } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
-  const storageModule = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js");
   const app = getFirebaseApp();
   const auth = getAuth(app);
   const db = getFirestore(app);
-  storageApi = storageModule.getStorage(app);
-  downloadUrl = storageModule.getDownloadURL;
-  storageRef = storageModule.ref;
-  authApi = { auth, signInWithEmailAndPassword, signOut };
 
   onAuthStateChanged(auth, (user) => {
     if (unsubscribe) {
@@ -309,7 +276,7 @@ async function start() {
     if (!user) {
       orders = [];
       openIds.clear();
-      urlCache.clear();
+      screenshotMap.clear();
       query = "";
       searchInput.value = "";
       orderList.replaceChildren();
@@ -320,12 +287,16 @@ async function start() {
     unsubscribe = onSnapshot(collection(db, "orders"), (snap) => {
       listError.textContent = "";
       orders = snap.docs.map(mapDoc);
+      screenshotMap.clear();
+      orders.forEach((order) => {
+        if (order.screenshotDataUrl) screenshotMap.set(order.id, order.screenshotDataUrl);
+      });
       render();
     }, (error) => {
       console.error(error);
       const code = String(error && error.code || "");
       listError.textContent = code.includes("permission-denied")
-        ? "This sign-in cannot read orders. Confirm the organizer email in firestore.rules and storage.rules matches this account, deploy those rules, then sign in again."
+        ? "This sign-in cannot read orders. Confirm the organizer email in firestore.rules matches this account, deploy those rules, then sign in again."
         : mapFirebaseError(error);
     });
   });
