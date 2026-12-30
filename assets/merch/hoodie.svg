@@ -1,0 +1,10 @@
+<!-- MERCH PHOTO: replace assets/merch/hoodie.svg with the real hoodie photo. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+  <rect width="400" height="500" fill="#EDE6D6"/>
+  <g fill="none" stroke="#1F1D1A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M150 150c16-28 84-28 100 0"/>
+    <path d="M150 156l-46 36 28 150h40l18-78 20 78h40l28-150-46-36"/>
+    <path d="M168 168c10 36 54 36 64 0"/>
+    <path d="M176 300h48l-8 28h-32z"/>
+  </g>
+</svg>

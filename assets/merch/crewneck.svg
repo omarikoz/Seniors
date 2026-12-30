@@ -1,0 +1,11 @@
+<!-- MERCH PHOTO: replace assets/merch/crewneck.svg with the real crewneck photo. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+  <rect width="400" height="500" fill="#EDE6D6"/>
+  <g fill="none" stroke="#1F1D1A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M156 148h88"/>
+    <path d="M156 148c8 22 80 22 88 0"/>
+    <path d="M156 154l-58 28 16 168h42V250h88v100h42l16-168-58-28"/>
+    <path d="M148 400h104"/>
+    <path d="M148 416h104"/>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+<!-- MERCH PHOTO: replace assets/merch/cap.svg with the real cap photo. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+  <rect width="400" height="500" fill="#EDE6D6"/>
+  <g fill="none" stroke="#1F1D1A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M120 230c10-70 150-78 170 8"/>
+    <path d="M116 236h176v28H116z"/>
+    <path d="M78 286c40 28 204 28 248-6"/>
+    <path d="M200 168v-28"/>
+    <path d="M188 140h24"/>
+  </g>
+</svg>

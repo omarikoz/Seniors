@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#F5F0E6">
+  <title>Terms and Conditions | Futures El Rehab Seniors</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <a class="logo-slot" href="index.html">
+        <img src="assets/logo.svg" alt="Futures El Rehab Seniors logo">
+      </a>
+      <div>
+        <p class="kicker">Futures El Rehab Seniors</p>
+        <h1>Terms and Conditions</h1>
+      </div>
+    </header>
+    <article class="legal">
+      <p>Last updated 30 December 2026.</p>
+      <p>These terms cover the Futures El Rehab Seniors merch order form. Submitting the form is a request for the class bundle. It is not a purchase from an outside shop.</p>
+
+      <h2>The order</h2>
+      <p>Each order is exactly two items from these four: cap, hoodie, t-shirt, and crewneck. The form will not send an order with fewer or more than two items.</p>
+
+      <h2>The deposit</h2>
+      <p>The form shows the deposit in this pattern: <span id="deposit-example">50% Deposit of 2450 = 1225 EGP</span>. The organizers can change the bundle total in the site settings. The amount on the form at the time you submit is the deposit you are asked to pay. The line you see is also the line stored with your order.</p>
+
+      <h2>Payment screenshot</h2>
+      <p>You must upload a readable image of your own deposit payment. For InstaPay or Vodafone Cash, that is the transfer screenshot. For cash paid at school, that is a photo of the receipt the organizer gave you. Do not upload someone else's payment.</p>
+
+      <h2>Confirmation</h2>
+      <p>After a successful submit, the page shows an order reference. Keep it. The organizers confirm the order by matching that reference, your name, and the screenshot to the deposit. A reference on screen means the form was saved. It does not by itself mean the payment has already been checked.</p>
+
+      <h2>Your details</h2>
+      <p>Use your real name and a phone number you answer. The organizers may refuse an order if the payment screenshot does not match the deposit, if the image is unreadable, or if the same payment is used twice.</p>
+
+      <h2>Changes and pickup</h2>
+      <p>Merch is prepared for the senior order cycle. Pickup time, size notes, and any balance after the deposit are arranged by the organizers, not by this form.</p>
+
+      <h2>The site</h2>
+      <p>If the form cannot reach Firebase, it will say the order was not confirmed. Do not assume an order exists until you see a reference. If money has already left your account and the page reports a failure, contact an organizer before you transfer the deposit again.</p>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <p>Futures El Rehab Seniors</p>
+    <nav aria-label="Legal">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms and Conditions</a>
+    </nav>
+  </footer>
+  <script type="module">
+    import { ORDER_CONFIG } from "./js/config.js";
+    import { depositFrom } from "./js/logic.js";
+    const node = document.querySelector("#deposit-example");
+    if (node) {
+      try {
+        node.textContent = depositFrom(ORDER_CONFIG.baseTotal, ORDER_CONFIG.depositPercent).label;
+      } catch {
+        /* Keep the default line if ORDER_CONFIG is not a valid price. */
+      }
+    }
+  </script>
+</body>
+</html>

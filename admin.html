@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <!-- FAVICON: replace assets/favicon.svg, or swap this link for your own .ico file. -->
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#F5F0E6">
+  <title>Orders | Futures El Rehab Seniors</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <!-- LOGO SLOT: same file as the public page, assets/logo.svg -->
+      <a class="logo-slot" href="index.html">
+        <img src="assets/logo.svg" alt="Futures El Rehab Seniors logo">
+      </a>
+      <div>
+        <p class="kicker">Organizer</p>
+        <h1>Orders</h1>
+        <p class="lede">Senior merch orders, with the deposit and payment screenshot for each student.</p>
+      </div>
+    </header>
+
+    <p class="status-line" id="auth-status">Checking sign-in...</p>
+
+    <section class="auth-card" id="login-view" hidden>
+      <p class="hint">Use the organizer email and password from Firebase Authentication. That email has to match PASTE_ADMIN_EMAIL in firestore.rules and storage.rules.</p>
+      <form id="login-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <p class="form-error" id="login-error" role="alert"></p>
+          <button type="submit" class="btn" id="login-button">Sign in</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="dashboard" id="dashboard-view" hidden>
+      <div class="dashboard-bar">
+        <p id="session-label"></p>
+        <button type="button" class="btn btn-secondary" id="sign-out">Sign out</button>
+      </div>
+      <div class="toolbar">
+        <div class="search-field">
+          <label for="search">Search by first name, last name, or phone</label>
+          <input id="search" type="search" autocomplete="off" placeholder="Name or phone number">
+        </div>
+        <div class="sort-row" role="group" aria-label="Sort orders">
+          <button type="button" class="sort-btn" data-sort="name-asc" aria-pressed="false">Name A-Z</button>
+          <button type="button" class="sort-btn" data-sort="name-desc" aria-pressed="false">Name Z-A</button>
+          <button type="button" class="sort-btn" data-sort="date-desc" aria-pressed="true">Date newest</button>
+          <button type="button" class="sort-btn" data-sort="date-asc" aria-pressed="false">Date oldest</button>
+        </div>
+      </div>
+      <p id="order-count" aria-live="polite"></p>
+      <p class="form-error" id="list-error" role="alert"></p>
+      <div class="order-list" id="order-list"></div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <div class="lightbox-dialog" role="dialog" aria-modal="true" aria-label="Payment screenshot">
+      <button type="button" class="btn btn-light" id="lightbox-close">Close</button>
+      <img id="lightbox-img" alt="Payment screenshot, full size">
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>Futures El Rehab Seniors</p>
+    <nav aria-label="Legal">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms and Conditions</a>
+    </nav>
+  </footer>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+<!-- MERCH PHOTO: replace assets/merch/tshirt.svg with the real t-shirt photo. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+  <rect width="400" height="500" fill="#EDE6D6"/>
+  <g fill="none" stroke="#1F1D1A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M150 150l-62 34 24 48 38-22v214h100V210l38 22 24-48-62-34"/>
+    <path d="M168 150c10 24 54 24 64 0"/>
+  </g>
+</svg>

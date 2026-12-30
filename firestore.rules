@@ -1,0 +1,82 @@
+rules_version = '2';
+// Seniors can create an order. Only one organizer can read or delete one.
+// PASTE_ADMIN_EMAIL: the Firebase Authentication email, lowercase.
+// Use the same address in storage.rules.
+// The bundle price is not fixed here, so editing ORDER_CONFIG in js/config.js
+// does not require a rules change. The stored deposit must still match the math.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOrganizer() {
+      return request.auth != null
+        && request.auth.token.email == "PASTE_ADMIN_EMAIL";
+    }
+
+    function orderData() {
+      return request.resource.data;
+    }
+
+    function validProduct(name) {
+      return name == "Cap" || name == "Hoodie" || name == "T-shirt" || name == "Crewneck";
+    }
+
+    match /orders/{orderId} {
+      allow read, delete: if isOrganizer();
+
+      allow create: if
+        orderData().keys().hasOnly([
+          "orderRef",
+          "firstName",
+          "lastName",
+          "phone",
+          "paymentMethod",
+          "products",
+          "baseTotal",
+          "depositPercent",
+          "depositAmount",
+          "depositLabel",
+          "screenshotPath",
+          "createdAt"
+        ])
+        && orderData().orderRef is string
+        && orderData().orderRef.matches("^FER-[A-Z2-9]{6}$")
+        && orderData().firstName is string
+        && orderData().firstName.size() >= 2
+        && orderData().firstName.size() <= 40
+        && orderData().lastName is string
+        && orderData().lastName.size() >= 2
+        && orderData().lastName.size() <= 40
+        && orderData().phone is string
+        && orderData().phone.matches("^01[0125][0-9]{8}$")
+        && orderData().paymentMethod in [
+          "InstaPay",
+          "Vodafone Cash",
+          "Cash on Delivery / School"
+        ]
+        && orderData().products is list
+        && orderData().products.size() == 2
+        && validProduct(orderData().products[0])
+        && validProduct(orderData().products[1])
+        && orderData().products[0] != orderData().products[1]
+        && orderData().baseTotal is int
+        && orderData().baseTotal > 0
+        && orderData().baseTotal < 1000000
+        && orderData().depositPercent is int
+        && orderData().depositPercent > 0
+        && orderData().depositPercent <= 100
+        && orderData().depositAmount is int
+        && orderData().depositAmount == math.round(orderData().baseTotal * orderData().depositPercent / 100.0)
+        && orderData().depositLabel is string
+        && orderData().depositLabel.size() > 0
+        && orderData().depositLabel.size() < 80
+        && orderData().screenshotPath is string
+        && (
+          orderData().screenshotPath == "payments/" + orderData().orderRef + "/screenshot.jpg"
+          || orderData().screenshotPath == "payments/" + orderData().orderRef + "/screenshot.png"
+          || orderData().screenshotPath == "payments/" + orderData().orderRef + "/screenshot.webp"
+          || orderData().screenshotPath == "payments/" + orderData().orderRef + "/screenshot.heic"
+          || orderData().screenshotPath == "payments/" + orderData().orderRef + "/screenshot.heif"
+        )
+        && orderData().createdAt == request.time;
+    }
+  }
+}

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--
+    CUSTOM DOMAIN
+    Point the domain at Firebase Hosting (or any static host).
+    No page changes are required. Optional canonical tag:
+    <link rel="canonical" href="https://your-domain.example/">
+  -->
+  <!-- FAVICON: replace assets/favicon.svg, or swap this link for your own .ico file. -->
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#F5F0E6">
+  <meta name="description" content="Order form for Futures El Rehab senior merch. Choose two items and submit the deposit screenshot.">
+  <title>Futures El Rehab Seniors Page</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#order">Skip to order form</a>
+  <main>
+    <header class="masthead">
+      <!--
+        LOGO SLOT
+        Replace assets/logo.svg with the school or senior logo.
+        A square SVG or PNG, 256px or larger, fits this frame.
+        You can also change the src below, for example assets/logo.png.
+      -->
+      <div class="logo-slot">
+        <img src="assets/logo.svg" alt="Futures El Rehab Seniors logo">
+      </div>
+      <div>
+        <p class="kicker">Class merch order</p>
+        <h1>FUTURES EL REHAB SENIORS PAGE</h1>
+        <p class="lede">Order the senior pieces here. Choose exactly two items from the cap, hoodie, t-shirt, and crewneck, then upload the deposit payment screenshot.</p>
+      </div>
+    </header>
+
+    <section class="section" aria-labelledby="collection-title">
+      <div class="section-head">
+        <h2 id="collection-title">The four pieces</h2>
+        <p class="section-note">Any two items. One deposit.</p>
+      </div>
+      <!--
+        MERCH PHOTOS
+        Replace these files, or change the src values to your JPG or PNG shots:
+          assets/merch/cap.svg
+          assets/merch/hoodie.svg
+          assets/merch/tshirt.svg
+          assets/merch/crewneck.svg
+        Example: src="assets/merch/cap.jpg"
+      -->
+      <div class="gallery">
+        <article class="product-card" data-tilt>
+          <div class="product-shot">
+            <img src="assets/merch/cap.svg" alt="">
+          </div>
+          <p class="product-name">Cap</p>
+        </article>
+        <article class="product-card" data-tilt>
+          <div class="product-shot">
+            <img src="assets/merch/hoodie.svg" alt="">
+          </div>
+          <p class="product-name">Hoodie</p>
+        </article>
+        <article class="product-card" data-tilt>
+          <div class="product-shot">
+            <img src="assets/merch/tshirt.svg" alt="">
+          </div>
+          <p class="product-name">T-shirt</p>
+        </article>
+        <article class="product-card" data-tilt>
+          <div class="product-shot">
+            <img src="assets/merch/crewneck.svg" alt="">
+          </div>
+          <p class="product-name">Crewneck</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="order" aria-labelledby="order-title">
+      <div class="section-head">
+        <h2 id="order-title">Order form</h2>
+        <p class="section-note">Every field is required.</p>
+      </div>
+      <p class="notice" id="config-notice" hidden></p>
+      <div class="sheet">
+        <form id="order-form" class="order-form" novalidate>
+          <div class="form-grid">
+            <div class="hp" aria-hidden="true">
+              <label for="company">Company</label>
+              <input id="company" name="company" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="name-row">
+              <div class="field">
+                <label for="first-name">First name</label>
+                <input id="first-name" name="firstName" type="text" autocomplete="given-name" maxlength="40" required aria-describedby="first-name-error">
+                <p class="field-error" id="first-name-error"></p>
+              </div>
+
+              <div class="field">
+                <label for="last-name">Last name</label>
+                <input id="last-name" name="lastName" type="text" autocomplete="family-name" maxlength="40" required aria-describedby="last-name-error">
+                <p class="field-error" id="last-name-error"></p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="phone">Phone number</label>
+              <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="01012345678" required aria-describedby="phone-error">
+              <p class="field-error" id="phone-error"></p>
+            </div>
+
+            <fieldset id="payment-method" tabindex="-1">
+              <legend>Preferred payment method</legend>
+              <div class="choice-grid">
+                <label class="choice">
+                  <input type="radio" name="paymentMethod" value="InstaPay" required>
+                  <span>InstaPay</span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="paymentMethod" value="Vodafone Cash">
+                  <span>Vodafone Cash</span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="paymentMethod" value="Cash on Delivery / School">
+                  <span>Cash on Delivery / School</span>
+                </label>
+              </div>
+              <p class="field-error" id="payment-error"></p>
+            </fieldset>
+
+            <fieldset id="products" tabindex="-1">
+              <legend>Select exactly 2 of 4</legend>
+              <div class="pick-grid">
+                <button type="button" class="product-pick" data-product="Cap" aria-pressed="false">
+                  <span class="pick-label">Cap</span>
+                  <span class="pick-state">Select</span>
+                </button>
+                <button type="button" class="product-pick" data-product="Hoodie" aria-pressed="false">
+                  <span class="pick-label">Hoodie</span>
+                  <span class="pick-state">Select</span>
+                </button>
+                <button type="button" class="product-pick" data-product="T-shirt" aria-pressed="false">
+                  <span class="pick-label">T-shirt</span>
+                  <span class="pick-state">Select</span>
+                </button>
+                <button type="button" class="product-pick" data-product="Crewneck" aria-pressed="false">
+                  <span class="pick-label">Crewneck</span>
+                  <span class="pick-state">Select</span>
+                </button>
+              </div>
+              <p class="hint" id="pick-count" aria-live="polite">0 of 2 selected</p>
+              <p class="field-error" id="pick-message" aria-live="polite"></p>
+              <p class="field-error" id="products-error"></p>
+            </fieldset>
+
+            <div class="deposit" aria-live="polite">
+              <p class="deposit-kicker">Deposit due for this order</p>
+              <!-- Price text is filled from ORDER_CONFIG in js/config.js -->
+              <p class="deposit-line" id="deposit-line">50% Deposit of 2450 = 1225 EGP</p>
+            </div>
+
+            <div class="field">
+              <span id="screenshot-label">Payment screenshot</span>
+              <div class="file-row">
+                <label class="btn btn-secondary" for="screenshot" id="screenshot-trigger" tabindex="-1">Upload payment screenshot</label>
+                <span id="file-name">No file chosen</span>
+              </div>
+              <input class="file-input" id="screenshot" name="screenshot" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif" required aria-describedby="screenshot-label screenshot-error">
+              <p class="hint">Upload a clear photo of the transfer. For a cash deposit at school, upload a photo of the receipt.</p>
+              <div class="preview" id="preview" hidden>
+                <img id="preview-img" alt="Selected payment screenshot">
+                <p class="hint" id="preview-note"></p>
+                <button type="button" class="btn btn-secondary" id="remove-file">Remove file</button>
+              </div>
+              <p class="field-error" id="screenshot-error"></p>
+            </div>
+
+            <p class="form-error" id="form-error" role="alert"></p>
+            <button type="submit" class="btn" id="submit-order">Submit order</button>
+          </div>
+        </form>
+
+        <section class="confirm-card" id="confirm" tabindex="-1" hidden>
+          <p class="kicker">Order received</p>
+          <h2>Your order reference</h2>
+          <p class="reference" id="order-ref"></p>
+          <p>Save this reference. The organizers will match it to your name and payment screenshot.</p>
+          <div class="file-row">
+            <button type="button" class="btn" id="copy-ref">Copy reference</button>
+            <button type="button" class="btn btn-secondary" id="another-order">Start another order</button>
+          </div>
+        </section>
+      </div>
+      <noscript>
+        <p class="notice">JavaScript is required to validate the order and send it.</p>
+      </noscript>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Futures El Rehab Seniors</p>
+    <nav aria-label="Legal">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms and Conditions</a>
+    </nav>
+  </footer>
+  <script type="module" src="js/order.js"></script>
+</body>
+</html>

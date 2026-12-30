@@ -1,0 +1,12 @@
+.firebase/
+.cursor/
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+.env
+.env.*
+serviceAccount*.json
+*.pem
+*.key
+

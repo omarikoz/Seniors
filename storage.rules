@@ -1,0 +1,23 @@
+rules_version = '2';
+// Unsigned students can upload one payment image under payments/FER-XXXXXX/.
+// They cannot read the folder back.
+// PASTE_ADMIN_EMAIL: the same lowercase organizer email as in firestore.rules.
+// Turn on App Check later if you want to cut down anonymous upload abuse.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isOrganizer() {
+      return request.auth != null
+        && request.auth.token.email == "PASTE_ADMIN_EMAIL";
+    }
+
+    match /payments/{orderRef}/{fileName} {
+      allow read, delete: if isOrganizer();
+      allow create: if
+        orderRef.matches('^FER-[A-Z2-9]{6}$')
+        && fileName.matches('^screenshot\\.(jpg|png|webp|heic|heif)$')
+        && request.resource.size > 0
+        && request.resource.size <= 8 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|jpg|png|webp|heic|heif)');
+    }
+  }
+}
