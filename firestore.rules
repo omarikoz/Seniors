@@ -1,6 +1,6 @@
 rules_version = '2';
 // Seniors can create an order. Only one organizer can read or delete one.
-// PASTE_ADMIN_EMAIL: the Firebase Authentication email, lowercase.
+// omarahmadnabil10@gmail.com: the Firebase Authentication email, lowercase.
 // Use the same address in storage.rules.
 // The bundle price is not fixed here, so editing ORDER_CONFIG in js/config.js
 // does not require a rules change. The stored deposit must still match the math.
@@ -8,7 +8,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function isOrganizer() {
       return request.auth != null
-        && request.auth.token.email == "PASTE_ADMIN_EMAIL";
+        && request.auth.token.email == "omarahmadnabil10@gmail.com";
     }
 
     function orderData() {

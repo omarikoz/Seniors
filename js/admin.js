@@ -325,7 +325,7 @@ async function start() {
       console.error(error);
       const code = String(error && error.code || "");
       listError.textContent = code.includes("permission-denied")
-        ? "This sign-in cannot read orders. Replace PASTE_ADMIN_EMAIL in firestore.rules and storage.rules with your organizer email, deploy those rules, then sign in again."
+        ? "This sign-in cannot read orders. Confirm the organizer email in firestore.rules and storage.rules matches this account, deploy those rules, then sign in again."
         : mapFirebaseError(error);
     });
   });

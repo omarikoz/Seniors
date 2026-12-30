@@ -30,14 +30,14 @@
  * ------------------------------------------------------------------
  */
 
-/** Paste your Firebase web app keys here. Leave no PASTE_HERE values. */
+/** Firebase web app configuration. */
 export const FIREBASE_CONFIG = {
-  apiKey: "PASTE_HERE",
-  authDomain: "PASTE_HERE",
-  projectId: "PASTE_HERE",
-  storageBucket: "PASTE_HERE",
-  messagingSenderId: "PASTE_HERE",
-  appId: "PASTE_HERE",
+  apiKey: "AIzaSyCq4WSSGGE04Z0qaCVR7Np8pXQAiXBcK6M",
+  authDomain: "seniors-fd4f6.firebaseapp.com",
+  projectId: "seniors-fd4f6",
+  storageBucket: "seniors-fd4f6.firebasestorage.app",
+  messagingSenderId: "10737528403",
+  appId: "1:10737528403:web:fa7aebe7b0422f815ce0a6",
 };
 
 /**
